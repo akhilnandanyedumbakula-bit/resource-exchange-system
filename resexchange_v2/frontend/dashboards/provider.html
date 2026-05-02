@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResExchange | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: rgba(30, 41, 59, 0.4);
+            --primary: #8b5cf6;
+            --text: #f8fafc;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; position: relative; }
+
+        /* Neon Glassmorphism Dynamic Environment */
+        .mesh-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, #0f172a, #020617);
+        }
+        
+        .mesh-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 60%);
+            filter: blur(60px);
+            animation: pulseBg 10s ease-in-out infinite alternate;
+        }
+
+        /* Floating Glowing Triangles */
+        .neon-tri {
+            position: absolute;
+            width: 0; height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 86px solid rgba(139, 92, 246, 0.2);
+            filter: drop-shadow(0 0 15px rgba(139, 92, 246, 0.5));
+            opacity: 0.6;
+            animation: floatTri 15s infinite ease-in-out;
+        }
+        .neon-tri.magenta { border-bottom-color: rgba(236, 72, 153, 0.2); filter: drop-shadow(0 0 15px rgba(236, 72, 153, 0.5)); }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: white;
+            border-radius: 50%;
+            filter: blur(1px) drop-shadow(0 0 5px white);
+            opacity: 0.3;
+            animation: floatParticle 20s infinite linear;
+        }
+
+        @keyframes pulseBg { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+        @keyframes floatTri {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            33% { transform: translate(100px, -50px) rotate(120deg) scale(1.1); }
+            66% { transform: translate(-50px, 100px) rotate(240deg) scale(0.9); }
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+        }
+        
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(24px);
+            border-right: 1px solid var(--border);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; margin-bottom: 50px; color: var(--primary); }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .nav-link.active, .nav-link:hover {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--text);
+        }
+
+        .logout { margin-top: auto; color: #ef4444; }
+
+        /* Main Content */
+        .main { flex: 1; padding: 40px; overflow-y: auto; position: relative; z-index: 10; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; }
+
+        .user-chip { background: rgba(255, 255, 255, 0.05); padding: 8px 16px 8px 8px; border-radius: 30px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px; backdrop-filter: blur(10px); transition: all 0.2s; }
+        .user-chip:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.05); }
+        .avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 250px;
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.5);
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            animation: slideDown 0.2s ease-out;
+            z-index: 1000;
+        }
+        .profile-dropdown.active {
+            display: flex;
+        }
+        .dropdown-item {
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .dropdown-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--primary);
+        }
+
+        /* Profile Modal */
+        .profile-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+            z-index: 9998; justify-content: center; align-items: center;
+        }
+        .profile-modal-overlay.active { display: flex; }
+        .profile-modal {
+            background: rgba(15, 23, 42, 0.98);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 24px; padding: 40px; width: 440px; max-width: 95vw;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+        }
+        .profile-avatar-large {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, var(--primary), #ec4899);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 800; color: white; margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(139,92,246,0.4);
+        }
+        .profile-input-group { margin-bottom: 20px; }
+        .profile-input-group label { display: block; font-size: 0.85rem; color: #94a3b8; font-weight: 600; margin-bottom: 8px; }
+        .profile-input-group input {
+            width: 100%; padding: 13px 16px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: white; font-size: 0.95rem; outline: none;
+            transition: border-color 0.2s; font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .profile-input-group input:focus { border-color: var(--primary); }
+        .profile-input-group .readonly-val {
+            padding: 13px 16px; background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; color: #64748b; font-size: 0.95rem;
+        }
+
+        .welcome-card { 
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.15)); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            border-radius: 32px; 
+            padding: 40px; 
+            margin-bottom: 40px; 
+            position: relative; 
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .welcome-card h2 { font-size: 2rem; margin-bottom: 10px; }
+        .welcome-card p { color: #cbd5e1; font-size: 1.1rem; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card { 
+            background: rgba(30, 41, 59, 0.4); 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            border-radius: 24px; 
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .card h3 { font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+        .item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .item:last-child { border: none; }
+        .item-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .item-info h4 { font-size: 0.95rem; margin-bottom: 2px; }
+        .item-info p { font-size: 0.8rem; color: #94a3b8; }
+
+        /* Toast Notification System */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9999;
+        }
+        .toast {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--primary);
+            border-left: 4px solid var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.5);
+            animation: toastSlideIn 0.3s ease-out forwards;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.fade-out {
+            animation: toastFadeOut 0.4s ease-in forwards;
+        }
+
+        @keyframes toastSlideIn { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes toastFadeOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(50px); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+    <div class="sidebar">
+        <div class="logo">ResExchange</div>
+        <a href="#" class="nav-link active" onclick="showTab('overview', event)">
+            <i data-lucide="layout-dashboard"></i> Overview
+        </a>
+        <a href="#" class="nav-link" onclick="showTab('services', event)">
+            <i data-lucide="briefcase"></i> My Services
+        </a>
+        <a href="#" class="nav-link" onclick="showTab('requests', event)">
+            <i data-lucide="clipboard-list"></i> User Requests
+        </a>
+        <a href="#" class="nav-link" onclick="showTab('messages', event)">
+            <i data-lucide="mail"></i> Messages
+        </a>
+        <a href="#" class="nav-link logout" onclick="logout()">
+            <i data-lucide="log-out"></i> Logout
+        </a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <h1 id="user-role-title">Provider Portal</h1>
+            <div style="position: relative;">
+                <div class="user-chip" style="cursor: pointer;" onclick="toggleProfileDropdown()">
+                    <div class="avatar" id="avatar-initial">P</div>
+                    <div id="user-name-display" style="font-weight: 600; font-size: 0.95rem;">Provider</div>
+                    <i data-lucide="chevron-down" size="16" style="color: #94a3b8; margin-left: 5px;"></i>
+                </div>
+                
+                <div class="profile-dropdown" id="profile-dropdown">
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border); margin-bottom: 10px;">
+                        <div style="font-weight: 700; font-size: 1rem;" id="dropdown-name">Provider</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8; word-break: break-all;" id="dropdown-email">provider@email.com</div>
+                    </div>
+                    <a class="dropdown-item" onclick="openProfileModal(); toggleProfileDropdown();">
+                        <i data-lucide="user" size="18"></i> My Profile
+                    </a>
+                    <a class="dropdown-item" onclick="openProfileModal(); toggleProfileDropdown();">
+                        <i data-lucide="settings" size="18"></i> Settings
+                    </a>
+                    <div style="height: 1px; background: var(--border); margin: 5px 0;"></div>
+                    <a class="dropdown-item" style="color: #ef4444;" onclick="logout()">
+                        <i data-lucide="log-out" size="18"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="view-overview" class="view-section">
+            <div class="welcome-card">
+            <h2 id="welcome-text">Hello, Provider!</h2>
+            <p>Manage your services and respond to neighborhood requests.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3><i data-lucide="clipboard-list"></i> Pending User Requests</h3>
+                <div id="requests-list">
+                    <!-- Dynamic and Default requests injected via JS -->
+                </div>
+            </div>
+
+            <div id="role-specific-card" class="card">
+                <!-- Dynamically populated via updateOverviewServices() -->
+            </div>
+
+            <div class="card" style="grid-column: span auto;">
+                <h3><i data-lucide="indian-rupee"></i> Recent Payments</h3>
+                <div id="payments-list">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+            </div>
+        </div>
+
+        <!-- My Services Section -->
+        <div id="view-services" class="view-section" style="display: none;">
+            <div class="card" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="margin-bottom: 5px;">My Services</h2>
+                    <p style="color: #94a3b8; font-size: 0.9rem;">Manage the services you offer to the neighborhood.</p>
+                </div>
+                <button onclick="openServiceModal()" style="background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="plus" size="18"></i> Create Service
+                </button>
+            </div>
+            <div class="grid" id="services-grid">
+                <!-- Dynamically populated services -->
+            </div>
+        </div>
+
+        <!-- Create/Edit Service Modal -->
+        <div id="service-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 10000; align-items: center; justify-content: center;">
+            <div class="card" style="width: 100%; max-width: 450px; animation: fadeIn 0.3s ease-out;">
+                <h2 id="modal-title" style="margin-bottom: 20px;">Add New Service</h2>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px;">Service Title</label>
+                    <input type="text" id="new-service-title" placeholder="e.g. Lawn Mowing, Plumbing Repair" style="width: 100%; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 8px; color: white; outline: none;">
+                </div>
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px;">Description</label>
+                    <textarea id="new-service-desc" placeholder="Briefly describe what you offer..." rows="3" style="width: 100%; padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border); border-radius: 8px; color: white; outline: none; resize: none;"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="closeServiceModal()" style="padding: 10px 20px; background: transparent; border: 1px solid var(--border); color: white; border-radius: 8px; cursor: pointer;">Cancel</button>
+                    <button id="modal-save-btn" onclick="saveNewService()" style="padding: 10px 20px; background: var(--primary); border: none; color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Save Service</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Requests Section -->
+        <div id="view-requests" class="view-section" style="display: none;">
+            <div class="card">
+                <h2 style="margin-bottom: 5px;">All User Requests</h2>
+                <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px;">Review and manage all incoming borrow requests.</p>
+                <div id="full-requests-list">
+                    <!-- Cloned from overview -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Section -->
+        <div id="view-messages" class="view-section" style="display: none;">
+            <div class="card" style="height: 60vh; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                <div style="width: 60px; height: 60px; background: rgba(139, 92, 246, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); margin-bottom: 15px;">
+                    <i data-lucide="message-square" size="30"></i>
+                </div>
+                <h2>No Active Messages</h2>
+                <p style="color: #94a3b8; margin-top: 5px;">When you accept a request, your chat will appear here.</p>
+            </div>
+        </div>
+    </div> <!-- Closing .main -->
+
+    <div class="mesh-bg">
+        <!-- Floating Neon Triangles -->
+        <div class="neon-tri" style="top: 10%; left: 5%; animation-delay: -2s;"></div>
+        <div class="neon-tri magenta" style="top: 70%; left: 85%; animation-delay: -5s; scale: 1.5;"></div>
+        <div class="neon-tri" style="top: 40%; left: 75%; animation-delay: -8s; scale: 0.7;"></div>
+        <div class="neon-tri magenta" style="top: 80%; left: 10%; animation-delay: -12s;"></div>
+        
+        <!-- Floating Particles -->
+        <div class="particle" style="left: 20%; animation-duration: 15s; animation-delay: -1s;"></div>
+        <div class="particle" style="left: 40%; animation-duration: 25s; animation-delay: -5s;"></div>
+        <div class="particle" style="left: 60%; animation-duration: 18s; animation-delay: -10s;"></div>
+        <div class="particle" style="left: 80%; animation-duration: 22s; animation-delay: -15s;"></div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="profile-modal-overlay" id="profile-modal-overlay" onclick="handleProfileOverlayClick(event)">
+        <div class="profile-modal">
+            <div class="profile-avatar-large" id="modal-avatar-letter">P</div>
+            <h2 style="text-align: center; margin-bottom: 5px; font-size: 1.4rem;">My Profile</h2>
+            <p style="text-align: center; color: #64748b; font-size: 0.85rem; margin-bottom: 30px;">Update your personal information</p>
+            <div class="profile-input-group">
+                <label>Full Name</label>
+                <input type="text" id="profile-name-input" placeholder="Your full name">
+            </div>
+            <div class="profile-input-group">
+                <label>Email Address</label>
+                <input type="email" id="profile-email-input" placeholder="your@email.com">
+            </div>
+            <div class="profile-input-group">
+                <label>Role</label>
+                <div class="readonly-val">Provider (Service Offer)</div>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button onclick="closeProfileModal()" style="flex: 1; padding: 13px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; border-radius: 12px; cursor: pointer; font-size: 0.95rem; font-family: 'Plus Jakarta Sans', sans-serif;">Cancel</button>
+                <button onclick="saveProfile()" style="flex: 2; padding: 13px; background: var(--primary); border: none; color: white; border-radius: 12px; cursor: pointer; font-size: 0.95rem; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user || user.role !== 'provider') {
+            // Redirect non-providers away from this dashboard
+            if (user && user.role === 'admin') window.location.href = 'admin.html';
+            else if (user && user.role === 'user') window.location.href = 'user.html';
+            else window.location.href = '../login.html';
+        }
+
+        // Setup role specific content
+        document.getElementById('user-name-display').innerText = user.name;
+        document.getElementById('welcome-text').innerText = `Hello, ${user.name.split(' ')[0]}!`;
+        document.getElementById('avatar-initial').innerText = user.name[0];
+        
+        const dropName = document.getElementById('dropdown-name');
+        const dropEmail = document.getElementById('dropdown-email');
+        if(dropName) dropName.innerText = user.name;
+        if(dropEmail) dropEmail.innerText = user.email || 'provider@resexchange.com';
+
+        // Load dynamic requests from LocalStorage
+        function loadRequests() {
+            const requestsList = document.getElementById('requests-list');
+            
+            // Initialize with mock data if completely empty (for prototype purposes)
+            if (!localStorage.getItem('borrowRequests')) {
+                const mockRequests = [
+                    { 
+                        item: 'MacBook Pro 2023', 
+                        requester: 'John Doe', 
+                        time: '10 mins ago',
+                        status: 'pending',
+                        requesterAddress: '789 Blue Heights, Southside',
+                        requesterCoords: { lat: 12.9716, lng: 77.5946 }
+                    },
+                    { 
+                        item: 'DSLR Camera', 
+                        requester: 'Sarah Jenkins', 
+                        time: '1 hour ago',
+                        status: 'pending',
+                        requesterAddress: '456 Green Valley, Westside',
+                        requesterCoords: { lat: 12.9141, lng: 77.6412 }
+                    }
+                ];
+                localStorage.setItem('borrowRequests', JSON.stringify(mockRequests));
+            }
+            
+            let requests = JSON.parse(localStorage.getItem('borrowRequests')) || [];
+            
+            let pendingHtml = '';
+            let allHtml = '';
+            let paymentsHtml = '';
+            let pendingCount = 0;
+            
+            // Render local storage requests (newest at top)
+            requests.reverse().forEach(req => {
+                let reqStatus = req.status ? req.status.toLowerCase() : 'pending';
+                
+                // Build the All Requests HTML (shows every request including paid ones)
+                let badge = '';
+                if (reqStatus === 'pending') badge = '<span style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">PENDING</span>';
+                else if (reqStatus === 'accepted') badge = '<span style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">WAITING FOR PAYMENT</span>';
+                else if (reqStatus === 'declined') badge = '<span style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">DECLINED</span>';
+                else if (reqStatus === 'paid') badge = '<span style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">PAID - READY TO HANDOVER</span>';
+                
+                allHtml += `
+                <div class="item" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 15px 0;">
+                    <div class="item-icon" style="color: #8b5cf6;"><i data-lucide="package" size="18"></i></div>
+                    <div class="item-info" style="flex: 1;">
+                        <h4>${req.item}</h4>
+                        <p>Requested by ${req.requester} - ${req.time}</p>
+                    </div>
+                    <div>${badge}</div>
+                </div>`;
+                
+                // Build the Pending HTML for the dashboard overview
+                if (reqStatus === 'pending') {
+                    pendingCount++;
+                    
+                    let userLocationPart = '';
+                    if (req.requesterAddress && req.requesterCoords) {
+                        userLocationPart = `
+                        <div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid var(--border); font-size: 0.8rem;">
+                            <div style="display: flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 700; margin-bottom: 3px;">
+                                <i data-lucide="map-pin" style="width: 12px; height: 12px;"></i> USER ORIGIN
+                            </div>
+                            <p style="color: #fff;">${req.requesterAddress}</p>
+                            <a href="https://maps.google.com/?q=${req.requesterCoords.lat},${req.requesterCoords.lng}" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--primary); text-decoration: none; font-weight: 600;">
+                                <i data-lucide="navigation" style="width: 10px; height: 10px;"></i> View on Map
+                            </a>
+                        </div>`;
+                    }
+
+                    pendingHtml += `
+                    <div class="item" style="transition: all 0.5s ease-out; overflow: hidden; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 0;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="item-icon" style="color: #f59e0b;"><i data-lucide="clock" size="18"></i></div>
+                            <div class="item-info" style="flex: 1;">
+                                <h4>${req.item}</h4>
+                                <p>Requested by ${req.requester} - ${req.time}</p>
+                                <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #60a5fa; font-size: 0.8rem; font-weight: 700;">
+                                    <i data-lucide="calendar-clock" style="width: 14px; height: 14px;"></i> Duration: ${req.duration || 'Not specified'}
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <button onclick="acceptRequest(this)" style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Accept</button>
+                                <button onclick="declineRequest(this)" style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Decline</button>
+                            </div>
+                        </div>
+                        ${userLocationPart}
+                    </div>`;
+                }
+                
+                // Build the Payments HTML for the Recent Payments card
+                if (reqStatus === 'paid') {
+                    paymentsHtml += `
+                    <div class="item" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 15px 0;">
+                        <div class="item-icon" style="color: #10b981; background: rgba(16, 185, 129, 0.1);"><i data-lucide="indian-rupee" size="18"></i></div>
+                        <div class="item-info" style="flex: 1;">
+                            <h4>₹50 Deposit Received</h4>
+                            <p>From ${req.requester} for ${req.item}</p>
+                        </div>
+                    </div>`;
+                }
+            });
+            
+            if (pendingCount === 0) {
+                pendingHtml = `<div style="padding: 20px; text-align: center; color: #94a3b8;">You have no pending requests.</div>`;
+            } else {
+                pendingHtml += `<button onclick="showTab('requests', {currentTarget: document.querySelectorAll('.nav-link')[2]})" style="margin-top: 15px; width: 100%; padding: 10px; background: rgba(139, 92, 246, 0.1); color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; cursor: pointer;">View All Requests</button>`;
+            }
+            
+            if (allHtml === '') {
+                allHtml = `<div style="padding: 20px; text-align: center; color: #94a3b8;">No requests have been made yet.</div>`;
+            }
+            
+            if (paymentsHtml === '') {
+                paymentsHtml = `<div style="padding: 20px; text-align: center; color: #94a3b8;">No payments received yet.</div>`;
+            }
+            
+            requestsList.innerHTML = pendingHtml;
+            
+            let paymentsList = document.getElementById('payments-list');
+            if(paymentsList) paymentsList.innerHTML = paymentsHtml;
+            
+            // Populate the full requests view tab
+            const fullList = document.getElementById('full-requests-list');
+            if (fullList) fullList.innerHTML = allHtml;
+
+            lucide.createIcons();
+        }
+        
+        loadRequests();
+
+        function loadServices() {
+            const grid = document.getElementById('services-grid');
+            let services = JSON.parse(localStorage.getItem('providerServices'));
+            
+            if (!services || services.length === 0 || (services.length === 1 && services[0].title === 'General Handyman')) {
+                services = [
+                    { title: 'Bosch Power Drill Kit', desc: 'Complete 18V drill set with 50+ bits. Perfect for home DIY projects.' },
+                    { title: '4-Person Camping Tent', desc: 'Waterproof dome tent, easy to set up for weekend getaways.' }
+                ];
+                localStorage.setItem('providerServices', JSON.stringify(services));
+            }
+            
+            let html = '';
+            services.forEach((s, index) => {
+                let badgeHtml = s.paused 
+                    ? '<span style="background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; height: fit-content;">PAUSED</span>'
+                    : '<span style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; height: fit-content;">ACTIVE</span>';
+                
+                let iconColor = s.paused ? '#ef4444' : '#10b981';
+                let iconBg = s.paused ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)';
+
+                html += `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <div class="item-icon" style="color: ${iconColor}; background: ${iconBg};"><i data-lucide="wrench" size="24"></i></div>
+                        ${badgeHtml}
+                    </div>
+                    <h3 style="margin-bottom: 5px;">${s.title}</h3>
+                    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 15px;">${s.desc}</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button style="flex: 1; padding: 8px; background: rgba(139, 92, 246, 0.1); border: 1px solid var(--primary); color: var(--primary); border-radius: 6px; cursor: pointer;" onclick="editService(${index})">Edit</button>
+                        <button style="flex: 1; padding: 8px; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; border-radius: 6px; cursor: pointer;" onclick="toggleService(${index})">${s.paused ? 'Resume' : 'Pause'}</button>
+                    </div>
+                </div>`;
+            });
+            grid.innerHTML = html;
+            
+            updateOverviewServices(services);
+            lucide.createIcons();
+        }
+
+        function updateOverviewServices(services) {
+            let html = `<h3><i data-lucide="briefcase"></i> Manage Services</h3>`;
+            
+            services.slice(0, 2).forEach((s, index) => {
+                let statusText = s.paused ? 'Paused' : 'Active';
+                let iconColor = s.paused ? '#ef4444' : '#10b981';
+                html += `
+                <div class="item" style="cursor: pointer;" onclick="showTab('services', {currentTarget: document.querySelectorAll('.nav-link')[1]})">
+                    <div class="item-icon" style="color: ${iconColor};"><i data-lucide="wrench" size="18"></i></div>
+                    <div class="item-info">
+                        <h4 id="action-title">${statusText}: ${s.title}</h4>
+                        <p>${s.desc.substring(0, 30)}...</p>
+                    </div>
+                </div>`;
+            });
+
+            html += `
+                <div class="item" style="cursor: pointer;" onclick="showTab('services', {currentTarget: document.querySelectorAll('.nav-link')[1]}); setTimeout(()=>openServiceModal(), 100);">
+                    <div class="item-icon" style="background: var(--primary); color: white;"><i data-lucide="plus" size="18"></i></div>
+                    <div class="item-info">
+                        <h4>Add New Service</h4>
+                        <p>Expand your offerings</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('role-specific-card').innerHTML = html;
+        }
+
+        loadServices();
+
+        let editIndex = -1;
+
+        function editService(index) {
+            let services = JSON.parse(localStorage.getItem('providerServices')) || [];
+            editIndex = index;
+            document.getElementById('new-service-title').value = services[index].title;
+            document.getElementById('new-service-desc').value = services[index].desc;
+            document.getElementById('modal-title').innerText = 'Update Service';
+            document.getElementById('modal-save-btn').innerText = 'Save Changes';
+            document.getElementById('service-modal').style.display = 'flex';
+        }
+
+        function toggleService(index) {
+            let services = JSON.parse(localStorage.getItem('providerServices')) || [];
+            services[index].paused = !services[index].paused;
+            localStorage.setItem('providerServices', JSON.stringify(services));
+            loadServices();
+            showToast(services[index].paused ? 'Service Paused' : 'Service Resumed', 'info');
+        }
+
+        function openServiceModal() {
+            editIndex = -1;
+            document.getElementById('modal-title').innerText = 'Add New Service';
+            document.getElementById('modal-save-btn').innerText = 'Create Service';
+            document.getElementById('new-service-title').value = '';
+            document.getElementById('new-service-desc').value = '';
+            document.getElementById('service-modal').style.display = 'flex';
+        }
+
+        function closeServiceModal() {
+            document.getElementById('service-modal').style.display = 'none';
+            editIndex = -1;
+        }
+
+        function saveNewService() {
+            const title = document.getElementById('new-service-title').value;
+            const desc = document.getElementById('new-service-desc').value;
+            
+            if (!title || !desc) {
+                showToast('Please fill in both fields.', 'info');
+                return;
+            }
+
+            let services = JSON.parse(localStorage.getItem('providerServices')) || [
+                { title: 'Bosch Power Drill Kit', desc: 'Complete 18V drill set with 50+ bits. Perfect for home DIY projects.' },
+                { title: '4-Person Camping Tent', desc: 'Waterproof dome tent, easy to set up for weekend getaways.' }
+            ];
+            
+            if (editIndex > -1) {
+                services[editIndex].title = title;
+                services[editIndex].desc = desc;
+                showToast('Service updated successfully!', 'check');
+            } else {
+                services.push({ title, desc, paused: false });
+                showToast('New service added successfully!', 'check');
+            }
+            
+            localStorage.setItem('providerServices', JSON.stringify(services));
+            
+            closeServiceModal();
+            loadServices();
+        }
+
+        function logTransaction(action, itemText, requesterText) {
+            let logs = JSON.parse(localStorage.getItem('transactionLogs')) || [];
+            logs.push({
+                action: action,
+                item: itemText,
+                requester: requesterText.split(' - ')[0], // Extract just the requester name part
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem('transactionLogs', JSON.stringify(logs));
+        }
+
+        function updateRequestStatus(itemName, requesterInfo, status) {
+            let requests = JSON.parse(localStorage.getItem('borrowRequests')) || [];
+            let requesterName = requesterInfo.split(' - ')[0].replace('Requested by', '').trim();
+            let targetItem = itemName.trim();
+            
+            // Search backwards to find the most recent matching PENDING request
+            for (let i = requests.length - 1; i >= 0; i--) {
+                if (requests[i].item.trim() === targetItem && requests[i].requester.trim() === requesterName) {
+                    if (!requests[i].status || requests[i].status === 'pending') {
+                        requests[i].status = status;
+                        break;
+                    }
+                }
+            }
+            localStorage.setItem('borrowRequests', JSON.stringify(requests));
+        }
+
+        function acceptRequest(btn) {
+            const itemElement = btn.parentElement.parentElement;
+            const itemName = itemElement.querySelector('h4').innerText;
+            const requesterInfo = itemElement.querySelector('p').innerText;
+
+            updateRequestStatus(itemName, requesterInfo, 'accepted');
+            logTransaction('Accepted', itemName, requesterInfo);
+            showToast('Request accepted successfully!', 'check');
+            
+            // Visually remove the request immediately
+            itemElement.style.opacity = '0';
+            itemElement.style.transform = 'translateX(50px)';
+            setTimeout(() => {
+                loadRequests(); // Re-render to sync both Overview and User Requests tabs
+            }, 400);
+        }
+
+        function declineRequest(btn) {
+            const itemElement = btn.parentElement.parentElement;
+            const itemName = itemElement.querySelector('h4').innerText;
+            const requesterInfo = itemElement.querySelector('p').innerText;
+
+            updateRequestStatus(itemName, requesterInfo, 'declined');
+            logTransaction('Declined', itemName, requesterInfo);
+            showToast('Request declined.', 'info');
+            
+            // Visually remove the request immediately
+            itemElement.style.opacity = '0';
+            itemElement.style.transform = 'translateX(50px)';
+            setTimeout(() => {
+                loadRequests(); // Re-render to sync both Overview and User Requests tabs
+            }, 400);
+        }
+
+        function showToast(message, icon = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            let iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+            if (icon === 'check') iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+            if (icon === 'message') iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
+            toast.innerHTML = `${iconSvg} <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function showTab(tabName, event) {
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-link:not(.logout)').forEach(link => link.classList.remove('active'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+            
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.style.display = 'none');
+            
+            // Show target section
+            const target = document.getElementById('view-' + tabName);
+            if (target) {
+                target.style.display = 'block';
+                target.style.animation = 'fadeIn 0.4s ease-out';
+            }
+        }
+
+        function toggleProfileDropdown() {
+            document.getElementById('profile-dropdown').classList.toggle('active');
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('profile-dropdown');
+            const chip = document.querySelector('.user-chip');
+            if (dropdown && dropdown.classList.contains('active') && !dropdown.contains(e.target) && !chip.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        // ─── Profile Modal Functions ───────────────────────────────────────
+        function openProfileModal() {
+            const u = JSON.parse(localStorage.getItem('user')) || {};
+            document.getElementById('profile-name-input').value = u.name || '';
+            document.getElementById('profile-email-input').value = u.email || '';
+            document.getElementById('modal-avatar-letter').innerText = (u.name || 'P').charAt(0).toUpperCase();
+            document.getElementById('profile-modal-overlay').classList.add('active');
+        }
+        function closeProfileModal() {
+            document.getElementById('profile-modal-overlay').classList.remove('active');
+        }
+        function handleProfileOverlayClick(e) {
+            if (e.target === document.getElementById('profile-modal-overlay')) closeProfileModal();
+        }
+        function saveProfile() {
+            const newName  = document.getElementById('profile-name-input').value.trim();
+            const newEmail = document.getElementById('profile-email-input').value.trim();
+            if (!newName) { showToast('Name cannot be empty.', 'info'); return; }
+            let u = JSON.parse(localStorage.getItem('user')) || {};
+            u.name = newName; u.email = newEmail;
+            localStorage.setItem('user', JSON.stringify(u));
+            // Update registeredUsers for Admin visibility
+            let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            let idx = users.findIndex(x => x.role === 'provider');
+            if (idx !== -1) { users[idx].name = newName; users[idx].email = newEmail; }
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            // Live-update UI
+            document.getElementById('user-name-display').innerText  = newName;
+            document.getElementById('avatar-initial').innerText      = newName.charAt(0).toUpperCase();
+            document.getElementById('welcome-text').innerText        = `Hello, ${newName.split(' ')[0]}!`;
+            document.getElementById('dropdown-name').innerText       = newName;
+            document.getElementById('dropdown-email').innerText      = newEmail || 'provider@resexchange.com';
+            document.getElementById('modal-avatar-letter').innerText = newName.charAt(0).toUpperCase();
+            closeProfileModal();
+            showToast('Profile updated successfully!', 'check');
+        }
+        // ──────────────────────────────────────────────────────────────────
+
+        function logout() {
+            const sessionId = localStorage.getItem('currentSessionId');
+            if (sessionId) {
+                let logs = JSON.parse(localStorage.getItem('loginLogs')) || [];
+                let logIndex = logs.findIndex(l => l.id === sessionId);
+                if (logIndex !== -1) {
+                    logs[logIndex].logout_time = new Date().toISOString();
+                    localStorage.setItem('loginLogs', JSON.stringify(logs));
+                }
+                localStorage.removeItem('currentSessionId');
+            }
+            localStorage.removeItem('user');
+            localStorage.removeItem('auth_token');
+            window.location.href = '../login.html';
+        }
+    </script>
+</body>
+</html>

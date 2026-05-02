@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResExchange | Premium Auth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #020617;
+      --card-bg: rgba(15, 23, 42, 0.45); /* More transparent for better glass effect */
+      --primary: #14b8a6;
+      --primary-glow: rgba(20, 184, 166, 0.4);
+      --grad: linear-gradient(135deg, #14b8a6 0%, #22c55e 100%);
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: rgba(255, 255, 255, 0.15);
+      --font: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font); }
+
+    body {
+      background: linear-gradient(135deg, rgba(2, 6, 23, 0.85), rgba(6, 78, 59, 0.7)),
+                  url('https://images.unsplash.com/photo-1513828583688-c52646db42da?w=1600&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      animation: bgZoom 20s infinite alternate;
+    }
+    @keyframes bgZoom {
+      from { background-size: 100%; }
+      to { background-size: 110%; }
+    }
+
+    /* Dark Overlay for better contrast */
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      z-index: 1;
+    }
+
+    /* Particle System (Moved up above overlay) */
+    .particles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .p { position: absolute; background: #fff; border-radius: 50%; opacity: 0.2; animation: float 15s infinite linear; }
+    @keyframes float {
+      0% { transform: translateY(110vh) scale(1); opacity: 0.3; }
+      100% { transform: translateY(-10vh) scale(0.5); opacity: 0; }
+    }
+
+    /* Main Container */
+    .auth-container {
+      width: 100%;
+      max-width: 400px; /* Smaller width */
+      padding: 20px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .auth-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 35px 30px; /* Reduced padding */
+      position: relative;
+      box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
+      animation: cardEnter 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes cardEnter { 
+      from { opacity: 0; transform: translateY(60px) scale(0.9); filter: blur(10px); } 
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } 
+    }
+
+    /* Typography */
+    .header { text-align: center; margin-bottom: 25px; }
+    .header h1 { 
+      font-size: 1.8rem; /* Smaller font */
+      font-weight: 800; 
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+      background: linear-gradient(to bottom, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      min-height: 35px;
+    }
+
+    .header p { color: var(--text-dim); font-size: 0.85rem; opacity: 0.7; }
+
+    /* Form Styles */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+      color: var(--text-dim);
+    }
+
+    .input-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .input-field i {
+      position: absolute;
+      left: 14px;
+      color: var(--text-dim);
+      transition: all 0.3s;
+      width: 16px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px 12px 42px; /* Smaller inputs */
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      outline: none;
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      font-size: 0.95rem;
+      appearance: none;
+    }
+
+    input:focus, select:focus {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
+      transform: translateY(-2px);
+    }
+
+    input:focus + i, .input-field:focus-within i { color: var(--primary); transform: scale(1.1); }
+
+    .input-field::after {
+      content: '▾';
+      position: absolute;
+      right: 15px;
+      color: var(--text-dim);
+      pointer-events: none;
+      font-size: 1.1rem;
+    }
+    .no-arrow::after { display: none; }
+
+    /* Admin Field */
+    .admin-field {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .admin-field.active {
+      max-height: 100px;
+      opacity: 1;
+      margin-top: 5px;
+    }
+
+    /* Login Button */
+    .btn-login {
+      width: 100%;
+      padding: 15px; /* Smaller button */
+      background: var(--grad);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      margin-top: 10px;
+      box-shadow: 0 10px 20px -5px var(--primary-glow);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 30px -8px var(--primary-glow);
+      filter: brightness(1.1);
+    }
+
+    .btn-login:active { transform: translateY(0) scale(0.97); }
+
+    .footer { text-align: center; margin-top: 25px; font-size: 0.85rem; color: var(--text-dim); }
+    .footer a { color: var(--primary); text-decoration: none; font-weight: 800; }
+    .footer a:hover { text-decoration: underline; }
+
+    .mode-btn {
+      flex: 1; background: transparent; color: var(--text-dim); padding: 10px; 
+      border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+    .mode-btn.active {
+      background: var(--primary); color: white; box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* OTP Inputs */
+    .otp-inputs { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+    .otp-input {
+      width: 40px; height: 50px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 10px; color: white;
+      text-align: center; font-size: 1.2rem; font-weight: 800; outline: none;
+    }
+    .otp-input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.75rem;
+      margin-top: 8px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <div class="auth-container">
+    <!-- LOGIN CARD -->
+    <div class="auth-card" id="login-card">
+      <div class="form-container" id="loginForm">
+        <h2 style="margin-bottom: 30px; font-size: 1.8rem; letter-spacing: -1px; text-align: center;">Welcome Home</h2>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 25px; background: rgba(255,255,255,0.05); padding: 5px; border-radius: 14px; border: 1px solid var(--border);">
+          <button class="btn mode-btn active" id="btn-email" onclick="toggleLoginMode('email')">Email</button>
+          <button class="btn mode-btn" id="btn-mobile" onclick="toggleLoginMode('mobile')">Mobile</button>
+          <button class="btn mode-btn" id="btn-qr" onclick="toggleLoginMode('qr')">QR Code</button>
+        </div>
+
+        <!-- EMAIL FORM -->
+        <form id="emailFields">
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-field no-arrow">
+              <i data-lucide="mail"></i>
+              <input type="email" id="loginEmail" placeholder="name@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-field no-arrow">
+              <i data-lucide="lock"></i>
+              <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Access Role</label>
+            <div class="input-field">
+              <i data-lucide="shield-check"></i>
+              <select id="loginRole" onchange="toggleAdmin(this.value, 'login')" required>
+                <option value="user">Neighbor (Normal User)</option>
+                <option value="worker">Worker (Service Provider)</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="loginAdminField" class="form-group admin-field">
+            <label>Admin Security Code</label>
+            <div class="input-field no-arrow">
+              <i data-lucide="key"></i>
+              <input type="password" id="loginAdminCode" placeholder="Enter code">
+            </div>
+          </div>
+
+          <div id="login-error" class="error-msg"></div>
+          <button type="submit" class="btn-login" id="login-btn">Sign In Now</button>
+        </form>
+
+        <!-- MOBILE FORM -->
+        <div id="mobileFields" style="display:none;">
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <div class="input-field no-arrow">
+              <span style="position:absolute; left:15px; color:var(--primary); font-weight:700;">+91</span>
+              <input type="tel" id="loginPhone" placeholder="9876543210" maxlength="10" style="padding-left:55px;">
+            </div>
+          </div>
+          <button type="button" class="btn-login" onclick="sendLoginOTP()">Send OTP</button>
+        </div>
+
+        <!-- OTP VERIFICATION -->
+        <div id="otpFields" style="display:none; text-align:center;">
+          <h3 style="font-size:1.1rem; margin-bottom:5px;">Verify OTP</h3>
+          <p style="font-size:0.8rem; color:var(--text-dim);">Enter the 6-digit code sent to your phone</p>
+          <div class="otp-inputs">
+            <input type="text" maxlength="1" class="otp-input" oninput="this.nextElementSibling?.focus()">
+            <input type="text" maxlength="1" class="otp-input" oninput="this.nextElementSibling?.focus()">
+            <input type="text" maxlength="1" class="otp-input" oninput="this.nextElementSibling?.focus()">
+            <input type="text" maxlength="1" class="otp-input" oninput="this.nextElementSibling?.focus()">
+            <input type="text" maxlength="1" class="otp-input" oninput="this.nextElementSibling?.focus()">
+            <input type="text" maxlength="1" class="otp-input">
+          </div>
+          <button type="button" class="btn-login" onclick="verifyLoginOTP()">Verify & Login</button>
+          <p style="margin-top:15px; font-size:0.8rem;"><a href="javascript:void(0)" onclick="toggleLoginMode('mobile')" style="color:var(--text-dim);">Resend Code</a></p>
+        </div>
+
+        <!-- QR CODE -->
+        <div id="qrFields" style="display:none; text-align:center;">
+          <div class="qr-container" style="width: 200px; height: 200px; margin: 20px auto; background: white; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; border: 4px solid var(--primary); box-shadow: 0 0 20px rgba(20, 184, 166, 0.3);">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=ResExchange-Login-Token" style="width: 160px; height: 160px;">
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--primary); animation: scan 2s linear infinite; box-shadow: 0 0 10px var(--primary);"></div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px;">Scan this QR with the <strong>ResExchange Mobile App</strong> to login instantly.</p>
+          <button class="btn" style="background: rgba(255,255,255,0.05); color: white; padding: 12px; width: 100%; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 600;" onclick="alert('QR code updated! 🔄')">Refresh QR Code</button>
+        </div>
+
+        <div class="footer">
+          Don't have an account? <a href="javascript:void(0)" id="switch-to-register">Create Account</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER CARD -->
+    <div class="auth-card" id="register-card" style="display: none;">
+      <div class="header">
+        <h1>Join Us</h1>
+        <p>Create your community account</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <div class="input-field no-arrow">
+            <i data-lucide="user"></i>
+            <input type="text" id="regName" placeholder="John Doe" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <div class="input-field no-arrow">
+            <i data-lucide="at-sign"></i>
+            <input type="text" id="regUsername" placeholder="johndoe" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-field no-arrow">
+            <i data-lucide="mail"></i>
+            <input type="email" id="regEmail" placeholder="name@example.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-field no-arrow">
+            <i data-lucide="lock"></i>
+            <input type="password" id="regPassword" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Select Role</label>
+          <div class="input-field">
+            <i data-lucide="users"></i>
+            <select id="regRole" onchange="toggleAdmin(this.value, 'reg')" required>
+              <option value="user">Neighbor (User)</option>
+              <option value="worker">Worker (Provider)</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="regAdminField" class="form-group admin-field">
+          <label>Admin Secret Code</label>
+          <div class="input-field no-arrow">
+            <i data-lucide="key"></i>
+            <input type="password" id="regAdminCode" placeholder="Enter secret code">
+          </div>
+        </div>
+
+        <div id="register-error" class="error-msg"></div>
+        <button type="submit" class="btn-login" id="register-btn">Create Account</button>
+      </form>
+
+      <div class="footer">
+        Already have an account? <a href="javascript:void(0)" id="switch-to-login">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import api from './js/api.js';
+
+    lucide.createIcons();
+
+    // Background Particles
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 35; i++) {
+      const p = document.createElement('div');
+      p.className = 'p';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.width = p.style.height = Math.random() * 4 + 2 + 'px';
+      p.style.animationDelay = Math.random() * 15 + 's';
+      p.style.animationDuration = Math.random() * 12 + 12 + 's';
+      particlesContainer.appendChild(p);
+    }
+
+    // UI Helpers
+    window.switchView = function(view) {
+      document.getElementById('login-card').style.display = view === 'login' ? 'block' : 'none';
+      document.getElementById('register-card').style.display = view === 'register' ? 'block' : 'none';
+    }
+
+    document.getElementById('switch-to-register').addEventListener('click', () => switchView('register'));
+    document.getElementById('switch-to-login').addEventListener('click', () => switchView('login'));
+
+    window.toggleLoginMode = function(mode) {
+      const email = document.getElementById('emailFields');
+      const mobile = document.getElementById('mobileFields');
+      const otp = document.getElementById('otpFields');
+      const qr = document.getElementById('qrFields');
+      
+      [email, mobile, otp, qr].forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+
+      if (mode === 'email') {
+        email.style.display = 'block';
+        document.getElementById('btn-email').classList.add('active');
+      } else if (mode === 'mobile') {
+        mobile.style.display = 'block';
+        document.getElementById('btn-mobile').classList.add('active');
+      } else if (mode === 'qr') {
+        qr.style.display = 'block';
+        document.getElementById('btn-qr').classList.add('active');
+      }
+    }
+
+    window.toggleAdmin = function(role, type) {
+      const field = document.getElementById(type === 'login' ? "loginAdminField" : "regAdminField");
+      const input = document.getElementById(type === 'login' ? "loginAdminCode" : "regAdminCode");
+      if (role === "admin") {
+        field.classList.add("active");
+      } else {
+        field.classList.remove("active");
+      }
+    }
+
+    // Auth Logic
+    document.getElementById('emailFields').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const role = document.getElementById('loginRole').value;
+      const adminCode = document.getElementById('loginAdminCode').value;
+      const errorEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+
+      if (role === 'admin' && adminCode !== '1234') {
+        errorEl.innerText = 'Invalid Admin security code';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      btn.innerText = 'Signing in...';
+
+      try {
+        await api.login(email, password);
+        // Store role for client-side use if needed
+        localStorage.setItem('userRole', role);
+        window.location.href = 'index.html';
+      } catch (err) {
+        errorEl.innerText = err.message;
+        errorEl.style.display = 'block';
+        btn.disabled = false;
+        btn.innerText = 'Sign In Now';
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value;
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const role = document.getElementById('regRole').value;
+      const adminCode = document.getElementById('regAdminCode').value;
+      const errorEl = document.getElementById('register-error');
+      const btn = document.getElementById('register-btn');
+
+      if (role === 'admin' && adminCode !== '1234') {
+        errorEl.innerText = 'Invalid Admin security code';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      btn.innerText = 'Creating account...';
+
+      try {
+        await api.register(email, password, username, name);
+        localStorage.setItem('userRole', role);
+        window.location.href = 'index.html';
+      } catch (err) {
+        errorEl.innerText = err.message;
+        errorEl.style.display = 'block';
+        btn.disabled = false;
+        btn.innerText = 'Create Account';
+      }
+    });
+
+    // Mobile & OTP Mocks (since backend doesn't support them yet)
+    window.sendLoginOTP = function() {
+      const phone = document.getElementById('loginPhone').value;
+      if (phone.length !== 10) {
+        alert("Please enter a valid 10-digit number 📱");
+        return;
+      }
+      document.getElementById('mobileFields').style.display = 'none';
+      document.getElementById('otpFields').style.display = 'block';
+    }
+
+    window.verifyLoginOTP = function() {
+      alert("Mobile login is not yet connected to the backend. Please use Email login for now.");
+      toggleLoginMode('email');
+    }
+  </script>
+</body>
+</html>

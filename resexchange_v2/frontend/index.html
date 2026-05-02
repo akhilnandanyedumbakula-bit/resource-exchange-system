@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResExchange | Select Role</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #020617;
+            --primary: #8b5cf6;
+            --secondary: #ec4899;
+            --text: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.4);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            z-index: -1;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            z-index: -1;
+            animation: pulse 8s infinite alternate-reverse;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1) translate(0, 0); }
+            to { transform: scale(1.2) translate(50px, 50px); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+        .header p { color: #94a3b8; font-size: 1.1rem; }
+
+        .roles-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+            padding: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .role-card {
+            flex: 1;
+            min-width: 280px;
+            max-width: 320px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .role-card:nth-child(1) { animation-delay: 0.1s; }
+        .role-card:nth-child(2) { animation-delay: 0.2s; }
+        .role-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .role-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px -10px rgba(139, 92, 246, 0.2);
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        .icon-box {
+            width: 70px;
+            height: 70px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .role-card:hover .icon-box {
+            background: var(--primary);
+            color: white;
+            transform: rotate(10deg);
+        }
+
+        .role-card h2 { font-size: 1.5rem; margin-bottom: 15px; }
+        .role-card p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .roles-container { flex-direction: column; align-items: center; }
+            .role-card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="header">
+        <h1>Welcome to ResExchange</h1>
+        <p>Please select your role to continue</p>
+    </div>
+
+    <div class="roles-container">
+        <div class="role-card" onclick="selectRole('user')">
+            <div class="icon-box">
+                <i data-lucide="user" size="32"></i>
+            </div>
+            <h2>Normal User</h2>
+            <p>I want to browse resources and exchange items with my neighbors.</p>
+        </div>
+
+        <div class="role-card" onclick="selectRole('provider')">
+            <div class="icon-box">
+                <i data-lucide="briefcase" size="32"></i>
+            </div>
+            <h2>Service Provider</h2>
+            <p>I offer professional services and want to manage my neighborhood requests.</p>
+        </div>
+
+        <div class="role-card" onclick="selectRole('admin')">
+            <div class="icon-box">
+                <i data-lucide="shield" size="32"></i>
+            </div>
+            <h2>System Admin</h2>
+            <p>Access management console for oversight and system control.</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function selectRole(role) {
+            sessionStorage.setItem('selected_role', role);
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neighborhood Resource Exchange | Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">🏠</div>
+        <div class="logo-text">ResExchange</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="dashboard">
+          <i data-lucide="home"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-view="listings">
+          <i data-lucide="list"></i>
+          <span>Browse Listings</span>
+        </a>
+        <a href="#" class="nav-item" data-view="my-listings">
+          <i data-lucide="package"></i>
+          <span>My Listings</span>
+        </a>
+        
+        <!-- Role-specific Nav Items -->
+        <a href="#" class="nav-item hidden" data-view="worker-panel" id="nav-worker">
+          <i data-lucide="briefcase"></i>
+          <span>Worker Panel</span>
+        </a>
+        <a href="#" class="nav-item hidden" data-view="admin-panel" id="nav-admin">
+          <i data-lucide="shield"></i>
+          <span>Admin Console</span>
+        </a>
+
+        <a href="#" class="nav-item" data-view="messages">
+          <i data-lucide="mail"></i>
+          <span>Messages</span>
+        </a>
+        <a href="#" class="nav-item" data-view="profile">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <button class="nav-item logout" id="logout-btn">
+        <i data-lucide="log-out"></i>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Navigation -->
+      <div class="top-nav">
+        <div class="search-bar">
+          <i data-lucide="search"></i>
+          <input type="text" id="search-input" placeholder="Search listings...">
+        </div>
+
+        <div class="profile-chip">
+          <div class="avatar" id="user-avatar">👤</div>
+          <div>
+            <div class="name" id="user-name">User</div>
+            <div class="email" id="user-email">user@example.com</div>
+            <div id="user-role-badge" class="role-badge">Neighbor</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <section class="view active" id="dashboard-view">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Welcome back to your neighborhood exchange</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="stat-listings">0</div>
+            <div class="stat-label">Active Listings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value" id="stat-rating">5.0</div>
+            <div class="stat-label">Your Rating</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-value" id="stat-messages">0</div>
+            <div class="stat-label">Unread Messages</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-connections">0</div>
+            <div class="stat-label">Connections</div>
+          </div>
+        </div>
+
+        <!-- Recent Listings -->
+        <div class="section">
+          <div class="section-header">
+            <h2>Recent Listings</h2>
+            <a href="#" class="btn-secondary" id="view-all-listings">View All</a>
+          </div>
+          <div id="recent-listings" class="listings-grid">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Listings View -->
+      <section class="view" id="listings-view">
+        <div class="page-header">
+          <h1 class="page-title">Browse Listings</h1>
+          <p class="page-subtitle">Find resources from your neighbors</p>
+        </div>
+
+        <div class="filters">
+          <select id="category-filter" class="filter-select">
+            <option value="">All Categories</option>
+            <option value="tools">Tools</option>
+            <option value="furniture">Furniture</option>
+            <option value="electronics">Electronics</option>
+            <option value="books">Books</option>
+            <option value="other">Other</option>
+          </select>
+          <button class="btn-primary" id="new-listing-btn">+ New Listing</button>
+        </div>
+
+        <div id="all-listings" class="listings-grid">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+
+      <!-- Worker Panel View -->
+      <section class="view" id="worker-panel-view">
+        <div class="page-header">
+          <h1 class="page-title">Worker Portal</h1>
+          <p class="page-subtitle">Manage your services and availability</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🛠️</div>
+            <div class="stat-value">Active</div>
+            <div class="stat-label">Status</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Completed Tasks</div>
+          </div>
+        </div>
+        <div class="section">
+          <h2>Service Requests</h2>
+          <div id="service-requests" class="placeholder">No pending requests</div>
+        </div>
+      </section>
+
+      <!-- Admin Panel View -->
+      <section class="view" id="admin-panel-view">
+        <div class="page-header">
+          <h1 class="page-title">Admin Console</h1>
+          <p class="page-subtitle">System management and oversight</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">1,240</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value">3</div>
+            <div class="stat-label">Reports</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Messages View -->
+      <section class="view" id="messages-view">
+        <div class="messages-container">
+          <div class="messages-sidebar">
+            <h2>Conversations</h2>
+            <div id="conversations-list" class="conversations-list">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <div class="messages-main">
+            <div id="no-conversation" class="placeholder">
+              Select a conversation to start messaging
+            </div>
+            <div id="chat-view" class="chat-view hidden">
+              <div id="messages-list" class="messages-list">
+                <!-- Messages loaded here -->
+              </div>
+              <form id="message-form" class="message-input">
+                <input type="text" id="message-text" placeholder="Type a message..." />
+                <button type="submit" class="btn-icon">
+                  <i data-lucide="send"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile View -->
+      <section class="view" id="profile-view">
+        <!-- ... Profile implementation ... -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <!-- ... Listing & Profile Modals ... -->
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
